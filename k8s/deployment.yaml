@@ -1,0 +1,96 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: api-gateway
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api-gateway
+  labels:
+    app: api-gateway
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: api-gateway
+  template:
+    metadata:
+      labels:
+        app: api-gateway
+      annotations:
+        vault.hashicorp.com/agent-inject: "true"
+        vault.hashicorp.com/address: http://vault.default.svc:8200
+        vault.hashicorp.com/agent-image: hashicorp/vault:1.18.3
+        vault.hashicorp.com/role: REPLACE_ROLE
+        vault.hashicorp.com/agent-inject-secret-env: secret/data/banking/api-gateway/config
+        vault.hashicorp.com/agent-inject-file-env: env
+        vault.hashicorp.com/agent-inject-template-env: |
+          {{- with secret "secret/data/banking/api-gateway/config" -}}
+          {{- range $key, $value := .Data.data }}
+          {{ $key }}={{ $value }}
+          {{- end }}
+          {{- end }}
+    spec:
+      serviceAccountName: api-gateway
+      containers:
+        - name: api-gateway
+          image: REPLACE_ME
+          imagePullPolicy: IfNotPresent
+          command: ["sh", "-c"]
+          args: ["set -a; if [ -f /vault/secrets/env ]; then . /vault/secrets/env; fi; set +a; exec java $JAVA_OPTS -jar /app/app.jar"]
+          ports:
+            - name: http
+              containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: api-gateway-config
+                optional: true
+          env:
+            - name: CONFIG_SERVER_URL
+              value: "http://config-server:8888"
+            - name: EUREKA_SERVER_URL
+              value: "http://eureka-server:8761/eureka/"
+            - name: KEYCLOAK_ISSUER_URI
+              value: "http://banking-keycloak:8080/realms/banking"
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: http
+            initialDelaySeconds: 20
+            periodSeconds: 10
+            failureThreshold: 12
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: http
+            initialDelaySeconds: 40
+            periodSeconds: 20
+            failureThreshold: 6
+          resources:
+            requests:
+              cpu: 250m
+              memory: 256Mi
+            limits:
+              cpu: "1"
+              memory: 768Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api-gateway
+  labels:
+    app: api-gateway
+spec:
+  type: ClusterIP
+  selector:
+    app: api-gateway
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http

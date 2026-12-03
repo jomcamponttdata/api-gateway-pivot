@@ -1,1 +1,4 @@
+com\pivot\banking\gateway\config\RoleAuthorityConfiguration$RealmRolesConverter.class
+com\pivot\banking\gateway\config\RoleAuthorityConfiguration.class
+com\pivot\banking\gateway\config\UserIdHeaderFilter$IdentityHeaderRequestWrapper.class
 com\pivot\banking\gateway\ApiGatewayApplication.class

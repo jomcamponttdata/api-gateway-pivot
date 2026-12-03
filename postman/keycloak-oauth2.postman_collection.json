@@ -1,0 +1,105 @@
+{
+  "info": {
+    "_postman_id": "01ed49c3-0217-440b-8399-4735a3e741f1",
+    "name": "Keycloak OAuth2 - Banking Local",
+    "description": "Local demo OAuth2 Resource Owner Password Credentials flow for Keycloak realm banking. Import and select Banking Local environment first; enter test client/user credentials locally. Response script saves accessToken to the active environment. Do not use this grant in production.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 - Obtain access token from Keycloak",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Keycloak issued a token', () => pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.test('Access token exists', () => pm.expect(body.access_token).to.be.a('string').and.not.empty);",
+              "pm.environment.set('accessToken', body.access_token);",
+              "pm.environment.set('tokenType', body.token_type);",
+              "pm.environment.set('tokenExpiresIn', body.expires_in);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-www-form-urlencoded"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "client_id",
+              "value": "{{keycloakClientId}}",
+              "type": "text"
+            },
+            {
+              "key": "client_secret",
+              "value": "{{keycloakClientSecret}}",
+              "type": "text"
+            },
+            {
+              "key": "grant_type",
+              "value": "password",
+              "type": "text"
+            },
+            {
+              "key": "username",
+              "value": "{{keycloakUsername}}",
+              "type": "text"
+            },
+            {
+              "key": "password",
+              "value": "{{keycloakPassword}}",
+              "type": "text"
+            },
+            {
+              "key": "scope",
+              "value": "openid",
+              "type": "text"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{keycloakBaseUrl}}/realms/{{keycloakRealm}}/protocol/openid-connect/token",
+          "host": [
+            "{{keycloakBaseUrl}}"
+          ],
+          "path": [
+            "realms",
+            "{{keycloakRealm}}",
+            "protocol",
+            "openid-connect",
+            "token"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "keycloakBaseUrl",
+      "value": "http://localhost:8085"
+    },
+    {
+      "key": "keycloakRealm",
+      "value": "banking"
+    },
+    {
+      "key": "keycloakClientId",
+      "value": "banking-api"
+    }
+  ]
+}
