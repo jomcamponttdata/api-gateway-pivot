@@ -24,10 +24,23 @@ spring:
               uri: lb://CREDIT-SERVICE
               predicates:
                 - Path=/api/v1/credits/**,/api/v1/credit-cards/**
+            - id: debit-card-service
+              uri: lb://DEBIT-CARD-SERVICE
+              predicates:
+                - Path=/api/v1/debit-cards/**
             - id: transaction-service
               uri: lb://TRANSACTION-SERVICE
               predicates:
                 - Path=/api/v1/movements/**
+            - id: yanki-service
+              uri: lb://YANKI-SERVICE
+              predicates:
+                - Path=/api/v1/yanki/**
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8085/realms/banking}
 server:
   port: ${API_GATEWAY_PORT:8080}
 eureka:

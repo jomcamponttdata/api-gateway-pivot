@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "a2c94062-19df-4d7a-b1fd-a52ba4685201",
     "name": "api-gateway - smoke tests",
-    "description": "Read-only smoke tests for the API Gateway routes. Start Eureka and register the four business services before running. Set baseUrl to the Gateway URL. These requests do not create or modify business data.",
+    "description": "Read-only smoke tests for API Gateway routes. Start Eureka and register the business services. Obtain accessToken using the Keycloak OAuth2 collection and select the Banking Local Postman environment.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -290,6 +290,42 @@
         }
       },
       "response": []
+    },
+    {
+      "name": "06 - Route to ms-debit-card",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Debit-card route returns 200', () => pm.response.to.have.status(200));",
+              "pm.test('Debit-card response is a JSON array', () => pm.expect(pm.response.json()).to.be.an('array'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/debit-cards",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "debit-cards"
+          ]
+        }
+      },
+      "response": []
     }
   ],
   "variable": [
@@ -301,5 +337,15 @@
       "key": "correlationId",
       "value": "gateway-smoke-test"
     }
-  ]
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  }
 }

@@ -1,1 +1,4 @@
 C:\Users\jomcampo\Downloads\Pivot-Sesiones\TRABAJO\sistema-bancario\api-gateway\src\main\java\com\pivot\banking\gateway\ApiGatewayApplication.java
+C:\Users\jomcampo\Downloads\Pivot-Sesiones\TRABAJO\sistema-bancario\api-gateway\src\main\java\com\pivot\banking\gateway\config\RoleAuthorityConfiguration.java
+C:\Users\jomcampo\Downloads\Pivot-Sesiones\TRABAJO\sistema-bancario\api-gateway\src\main\java\com\pivot\banking\gateway\config\SecurityConfiguration.java
+C:\Users\jomcampo\Downloads\Pivot-Sesiones\TRABAJO\sistema-bancario\api-gateway\src\main\java\com\pivot\banking\gateway\config\UserIdHeaderFilter.java
